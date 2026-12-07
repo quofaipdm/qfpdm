@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import CardCover from '@components/CardCover.astro';
+import { renderMarkdown } from '@utils/markdown';
+import type { Section } from '@utils/section-schema';
+
+interface Props {
+  section: Extract<Section, { type: 'gallery_list' }>;
+}
+
+const { section } = Astro.props;
+const { title, body, limit, empty_text } = section;
+
+const galleries = (await getCollection('galleries', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const limited = limit > 0 ? galleries.slice(0, limit) : galleries;
+
+const bodyHtml = body ? await renderMarkdown(body) : '';
+
+const isEmpty = limited.length === 0;
+const renderSection = !isEmpty || !!empty_text;
+---
+
+{renderSection && (
+  <section>
+    {title && <h2 class="section-heading">{title}</h2>}
+    {bodyHtml && <div class="prose" set:html={bodyHtml} />}
+
+    {isEmpty ? (
+      <p>{empty_text}</p>
+    ) : (
+      <div class="galleries-grid">
+        {limited.map((g) => (
+          <a href={`/galeries/${g.id}`} class="gallery-cover-link">
+            <CardCover
+              src={g.data.cover}
+              alt={g.data.title}
+              width={g.data.coverWidth}
+              height={g.data.coverHeight}
+              aspectRatio={4 / 3}
+            />
+            <div class="gallery-cover-info">
+              <h2 class="gallery-cover-title">{g.data.title}</h2>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .section-heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    margin-bottom: var(--spacing-lg);
+    margin-top: var(--spacing-2xl);
+    color: var(--color-text);
+  }
+</style>

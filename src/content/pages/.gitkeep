@@ -1,0 +1,3 @@
+# Placeholder — la collection `pages` reste vide tant qu'aucune page longue
+# simple n'est créée. Le fichier .gitkeep garde le dossier dans Git pour que
+# le loader `glob` d'Astro ne signale pas un dossier absent.

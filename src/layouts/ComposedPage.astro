@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Layout from './Layout.astro';
+import SectionRenderer from '@components/sections/SectionRenderer.astro';
+import { getSettings } from '@utils/settings';
+
+interface Props {
+  composition: CollectionEntry<'compositions'>;
+}
+
+const { composition } = Astro.props;
+const settings = await getSettings();
+
+const titleSuffix = composition.data.append_site_name
+  ? ` — ${settings.data.title}`
+  : undefined;
+---
+
+<Layout
+  title={composition.data.title}
+  titleSuffix={titleSuffix}
+  description={composition.data.description}
+>
+  <SectionRenderer sections={composition.data.sections} />
+</Layout>

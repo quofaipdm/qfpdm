@@ -1,0 +1,37 @@
+---
+import HeroSection from './HeroSection.astro';
+import PageHeaderSection from './PageHeaderSection.astro';
+import ArticleListSection from './ArticleListSection.astro';
+import GalleryListSection from './GalleryListSection.astro';
+import RichTextSection from './RichTextSection.astro';
+import type { Section, SectionType } from '@utils/section-schema';
+
+interface Props {
+  sections: Section[];
+}
+
+const { sections } = Astro.props;
+
+const registry: Record<SectionType, any> = {
+  hero: HeroSection,
+  page_header: PageHeaderSection,
+  article_list: ArticleListSection,
+  gallery_list: GalleryListSection,
+  rich_text: RichTextSection,
+};
+---
+
+{sections
+  .filter((section) => section.visible !== false)
+  .map((section) => {
+    const Component = registry[section.type];
+    if (!Component) throw new Error(`Unknown section type: ${section.type}`);
+
+    return section.anchor ? (
+      <div id={section.anchor}>
+        <Component section={section} />
+      </div>
+    ) : (
+      <Component section={section} />
+    );
+  })}

@@ -1,0 +1,19 @@
+---
+import Hero from '@components/Hero.astro';
+import type { Section } from '@utils/section-schema';
+
+interface Props {
+  section: Extract<Section, { type: 'hero' }>;
+}
+
+const { section } = Astro.props;
+---
+
+<Hero
+  title={section.title}
+  subtitle={section.subtitle}
+  ctaHref={section.cta_link}
+  ctaLabel={section.cta_label}
+  backgroundImage={section.image}
+  backgroundAlt={section.image_alt}
+/>

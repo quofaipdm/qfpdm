@@ -1,10 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
-import rehypeImageToolkit from 'rehype-image-toolkit';
-import rehypeImageGrid from './src/utils/rehype-image-grid';
-import rehypeImageSrcset from './src/utils/rehype-image-srcset';
-import rehypeHeadingLevel from './src/utils/rehype-heading-level';
+import { rehypePlugins } from './src/utils/rehype-plugins.mjs';
 
 export default defineConfig({
   site: 'https://quofai.org',
@@ -25,7 +22,7 @@ export default defineConfig({
   },
 
   markdown: {
-    rehypePlugins: [rehypeImageToolkit, rehypeImageGrid, rehypeImageSrcset, rehypeHeadingLevel],
+    rehypePlugins,
   },
   // Pas d'adaptateur @astrojs/cloudflare : site 100% statique.
   // Cloudflare Pages sert dist/ directement.

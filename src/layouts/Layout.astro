@@ -3,13 +3,19 @@ import '../styles/global.css';
 import { SEO } from 'astro-seo';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import { getSettings } from '@utils/settings';
 
 interface Props {
   title: string;
+  /** Appended verbatim to the document title (e.g. " — Quo Faï Pas De Mau"). */
+  titleSuffix?: string;
   description?: string;
 }
 
-const { title, description = "Site de l'association Quo Faï Pas De Mau" } = Astro.props;
+const { title, titleSuffix, description } = Astro.props;
+const settings = await getSettings();
+const fullTitle = `${title}${titleSuffix ?? ''}`;
+const metaDescription = description ?? settings.data.description;
 const DEFAULT_THEME = 'soleil';
 ---
 
@@ -43,15 +49,15 @@ const DEFAULT_THEME = 'soleil';
       })();
     </script>
 
-    <SEO title={title} description={description} />
+    <SEO title={fullTitle} description={metaDescription} />
     <link rel="sitemap" href="/sitemap-index.xml" />
   </head>
   <body class="site-wrapper">
-    <Header />
+    <Header title={settings.data.title} navItems={settings.data.nav} />
     <main class="site-main">
       <slot />
     </main>
-    <Footer />
+    <Footer settings={settings.data} />
 
     <script>
       import PhotoSwipeLightbox from 'photoswipe/lightbox';

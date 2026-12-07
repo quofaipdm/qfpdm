@@ -1,0 +1,38 @@
+---
+import { Image } from '@unpic/astro';
+import type { Section } from '@utils/section-schema';
+import { renderMarkdown } from '@utils/markdown';
+
+interface Props {
+  section: Extract<Section, { type: 'rich_text' }>;
+}
+
+const { section } = Astro.props;
+const bodyHtml = await renderMarkdown(section.body);
+---
+
+<article class="rich-text-section">
+  {section.title && <h2 class="content-title">{section.title}</h2>}
+
+  {section.image && (
+    <div class="rich-text-image">
+      <Image
+        src={section.image}
+        width={1200}
+        height={600}
+        alt={section.image_alt ?? ''}
+        layout="constrained"
+        cdn="cloudflare"
+        options={{ cloudflare: { domain: 'media.quofai.org' } }}
+      />
+    </div>
+  )}
+
+  <div class="prose" set:html={bodyHtml} />
+
+  {section.cta_link && section.cta_label && (
+    <p class="rich-text-cta">
+      <a href={section.cta_link} class="btn btn-primary">{section.cta_label}</a>
+    </p>
+  )}
+</article>

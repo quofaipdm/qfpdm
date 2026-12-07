@@ -12,20 +12,22 @@ interface NavItem {
   children?: NavChild[];
 }
 
-const { currentPath } = Astro.props;
+interface NavItemConfig {
+  title: string;
+  link: string;
+}
 
-const navItems: NavItem[] = [
-  { href: '/', label: 'Bienvenue' },
-  { href: '/birbizis', label: 'Les Birbizis' },
-  {
-    href: '/archives',
-    label: 'Les archives',
-    // children: [
-    //   { href: '/galeries', label: 'Les galeries' },
-    // ],
-  },
-  { href: '/lasso', label: "L'asso" },
-];
+interface Props {
+  currentPath: string;
+  navItems: NavItemConfig[];
+}
+
+const { currentPath, navItems: configuredItems = [] } = Astro.props;
+
+const navItems: NavItem[] = configuredItems.map((item) => ({
+  href: item.link,
+  label: item.title,
+}));
 
 const isActive = (href: string) => currentPath === href;
 const isChildActive = (children: NavChild[] | undefined) =>

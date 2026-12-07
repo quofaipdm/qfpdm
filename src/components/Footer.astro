@@ -1,36 +1,64 @@
 ---
 import { Icon } from 'astro-icon/components';
+
+interface NavItem {
+  title: string;
+  link: string;
+}
+
+interface SocialLink {
+  title: string;
+  link: string;
+  icon?: string;
+}
+
+interface Settings {
+  title: string;
+  contact_email?: string;
+  footer_text?: string;
+  footer_nav?: NavItem[];
+  social_links?: SocialLink[];
+}
+
+interface Props {
+  settings: Settings;
+}
+
+const { settings } = Astro.props;
 const year = new Date().getFullYear();
+
+const socialLinks = settings.social_links ?? [];
+const footerNav = settings.footer_nav ?? [];
+const hasMore = !!settings.contact_email || footerNav.length > 0 || socialLinks.length > 0;
 ---
 
 <footer class="site-footer">
   <div class="container">
     <div class="footer-content">
       <span class="footer-copyright">
-        Quo Faï Pas De Mau &copy; {year}
+        {settings.title} &copy; {year}
       </span>
-      <span class="footer-separator" aria-hidden="true">·</span>
-      <a href="mailto:quofai87@gmail.com" class="footer-link">quofai87@gmail.com</a>
-      <a
-        href="https://www.facebook.com/quofaipasdemau/"
-        class="footer-social-link"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Facebook"
-      >
-        <Icon name="simple-icons:facebook" size={18} />
-      </a>
-      <a
-        href="https://www.instagram.com/quofai_87/"
-        class="footer-social-link"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Instagram"
-      >
-        <Icon name="simple-icons:instagram" size={18} />
-      </a>
+      {settings.footer_text && <span class="footer-text">{settings.footer_text}</span>}
+      {hasMore && <span class="footer-separator" aria-hidden="true">·</span>}
+      {settings.contact_email && (
+        <a href={`mailto:${settings.contact_email}`} class="footer-link">
+          {settings.contact_email}
+        </a>
+      )}
+      {footerNav.map((item) => (
+        <a href={item.link} class="footer-link">{item.title}</a>
+      ))}
+      {socialLinks.map((social) => (
+        <a
+          href={social.link}
+          class="footer-social-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={social.title}
+        >
+          {social.icon ? <Icon name={`simple-icons:${social.icon}`} size={18} /> : social.title}
+        </a>
+      ))}
     </div>
   </div>
 </footer>
-
- 

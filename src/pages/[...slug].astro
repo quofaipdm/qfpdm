@@ -1,46 +1,87 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Layout from '@layouts/Layout.astro';
+import ComposedPage from '@layouts/ComposedPage.astro';
 import GalleryGrid from '@components/GalleryGrid.astro';
 import { resolveGalleryRefs, type GallerySection } from '@utils/gallery';
 
+/** Composition keys that already have an explicit static route. */
+type Props =
+  | { kind: 'page'; page: CollectionEntry<'pages'> }
+  | { kind: 'composition'; composition: CollectionEntry<'compositions'> };
+
 export async function getStaticPaths() {
+  const RESERVED_COMPOSITION_KEYS = ['home', 'articles', 'birbizis', 'archives', 'galeries'];
+
   const pages = await getCollection('pages', ({ data }) => !!data.title);
-  return pages.map((p) => ({
-    params: { slug: p.id },
-    props: { page: p },
-  }));
+  const compositions = await getCollection('compositions');
+
+  const pageIds = new Set(pages.map((page) => page.id));
+  const composed = compositions.filter(
+    (composition) => !RESERVED_COMPOSITION_KEYS.includes(composition.id),
+  );
+
+  for (const composition of composed) {
+    if (pageIds.has(composition.id)) {
+      throw new Error(
+        `Slug collision: pages/${composition.id}.md and compositions/${composition.id}.md ` +
+          `both generate /${composition.id}/. Rename or remove one of them.`,
+      );
+    }
+  }
+
+  return [
+    ...pages.map((page) => ({
+      params: { slug: page.id },
+      props: { kind: 'page' as const, page },
+    })),
+    ...composed.map((composition) => ({
+      params: { slug: composition.id },
+      props: { kind: 'composition' as const, composition },
+    })),
+  ];
 }
 
-const { page } = Astro.props;
-const { data } = page;
-const { Content } = await render(page);
+const props = Astro.props as Props;
 
-const hasBody = (page.body?.trim() ?? '').length > 0;
+let PageContent: any;
+let hasBody = false;
+let gallerySections: GallerySection[] = [];
 
-const gallerySections: GallerySection[] = data.galleryRef
-  ? await resolveGalleryRefs(data.galleryRef)
-  : [];
+if (props.kind === 'page') {
+  const rendered = await render(props.page);
+  PageContent = rendered.Content;
+  hasBody = (props.page.body?.trim() ?? '').length > 0;
+  gallerySections = props.page.data.galleryRef
+    ? await resolveGalleryRefs(props.page.data.galleryRef)
+    : [];
+}
 ---
 
-<Layout title={data.title} description={data.description}>
-  <article>
-    <header class="content-header">
-      <h1 class="content-title">{data.title}</h1>
-      {data.description && <p class="content-description">{data.description}</p>}
-    </header>
+{props.kind === 'composition' ? (
+  <ComposedPage composition={props.composition} />
+) : (
+  <Layout title={props.page.data.title} description={props.page.data.description}>
+    <article>
+      <header class="content-header">
+        <h1 class="content-title">{props.page.data.title}</h1>
+        {props.page.data.description && (
+          <p class="content-description">{props.page.data.description}</p>
+        )}
+      </header>
 
-    {hasBody && (
-      <div class="prose">
-        <Content />
-      </div>
-    )}
+      {hasBody && (
+        <div class="prose">
+          <PageContent />
+        </div>
+      )}
 
-    {gallerySections.map((section) => (
-      <section class="article-gallery">
-        <h2>{section.title}</h2>
-        <GalleryGrid items={section.images} galleryId={section.id} />
-      </section>
-    ))}
-  </article>
-</Layout>
+      {gallerySections.map((section) => (
+        <section class="article-gallery">
+          <h2>{section.title}</h2>
+          <GalleryGrid items={section.images} galleryId={section.id} />
+        </section>
+      ))}
+    </article>
+  </Layout>
+)}

@@ -5,15 +5,16 @@ interface Props {
   ctaHref?: string;
   ctaLabel?: string;
   backgroundImage?: string;
+  backgroundAlt?: string;
 }
 
-const { title, subtitle, ctaHref, ctaLabel, backgroundImage } = Astro.props;
+const { title, subtitle, ctaHref, ctaLabel, backgroundImage, backgroundAlt } = Astro.props;
 ---
 
 <section class:list={['hero', { 'hero-has-background': backgroundImage }]}>
   {backgroundImage && (
-    <div class="hero-background" aria-hidden="true">
-      <img src={backgroundImage} alt="" />
+    <div class="hero-background" aria-hidden={backgroundAlt ? undefined : 'true'}>
+      <img src={backgroundImage} alt={backgroundAlt ?? ''} />
       <div class="hero-overlay"></div>
     </div>
   )}

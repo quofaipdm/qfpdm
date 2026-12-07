@@ -1,12 +1,23 @@
 ---
 import Nav from '@components/Nav.astro';
 
+interface NavItem {
+  title: string;
+  link: string;
+}
+
+interface Props {
+  title: string;
+  navItems: NavItem[];
+}
+
+const { title, navItems } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
 <header class="site-header">
   <div class="container">
-    <a href="/" class="site-logo">Quo Faï Pas De Mau</a>
-    <Nav currentPath={currentPath} />
+    <a href="/" class="site-logo">{title}</a>
+    <Nav currentPath={currentPath} navItems={navItems} />
   </div>
 </header>

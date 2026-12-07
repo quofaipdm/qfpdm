@@ -1,86 +1,277 @@
 content:
-  - name: articles
-    label: Articles
-    type: collection
-    path: src/content/articles
-    filename: "{primary}.md"
-    view:
-      fields: [title, category, date, draft]
-    fields:
-      - { name: title,       label: Titre,                                  type: string,   required: true }
-      - { name: description, label: Résumé (pour le référencement),         type: string }
-      - { name: date,        label: Date de publication,                    type: date,     required: true }
-      - name: category
-        label: Catégorie
-        type: select
-        default: news
-        options:
-          values:
-            - value: news
-              label: "News (accueil)"
-            - value: birbizis
-              label: Birbizis
-            - value: archives
-              label: Archives
-      - { name: cover,       label: "Image de couverture (URL R2)",         type: string,   description: "Copiez l'URL depuis R2 → clic sur le fichier → URL publique" }
-      - { name: coverWidth,  label: "Largeur de l'image (px)",              type: number }
-      - { name: coverHeight, label: "Hauteur de l'image (px)",              type: number,   description: "Optionnel. Dimensions visibles avant upload (Squoosh, Preview macOS)" }
-      - { name: videoUrl,    label: "Vidéo (URL YouTube ou Vimeo)",         type: string,   description: "YouTube: https://youtube.com/watch?v=... ou Vimeo: https://vimeo.com/..." }
-      - name: galleryRef
-        label: "Galeries associées"
-        type: text
-        description: "Une URL de galerie par ligne (ex: https://quofai.org/galeries/mon-evenement/). L'ordre des lignes est l'ordre d'affichage."
-      - { name: draft,       label: Brouillon,                              type: boolean,  default: true }
-      - name: body
-        label: Contenu
-        type: rich-text
-        description: "Images: ![](url) dans l'éditeur visuel. 2+ images à la suite = grille automatique. Mode Source: <img src=\"\" alt=\"\">"
-        options:
-          format: markdown
-          switcher: true
+  - name: pages_editoriales
+    label: Pages du site
+    type: group
+    items:
+      - name: compositions
+        label: Composition des pages
+        type: collection
+        path: src/content/compositions
+        filename: "{primary}.md"
+        format: yaml-frontmatter
+        # Editors may create pages and reorder sections, but core routes
+        # (home, articles, birbizis, archives, galeries, lasso) must not be
+        # deleted or renamed from the sidebar.
+        operations:
+          create: true
+          delete: false
+          rename: false
+        view:
+          fields: [title, description]
+        fields:
+          - name: title
+            label: Titre de la page
+            type: string
+            required: true
+          - name: description
+            label: Description SEO
+            type: text
+          - name: append_site_name
+            label: "Ajouter le nom du site au titre"
+            type: boolean
+            default: true
+          - name: sections
+            label: Sections de la page
+            type: block
+            list:
+              min: 0
+              collapsible:
+                collapsed: true
+                summary: "{index}. {title}"
+            blockKey: type
+            blocks:
+              - name: hero
+                label: Bannière
+                fields:
+                  - { name: title,      label: Titre,                 type: string,  required: true }
+                  - { name: subtitle,   label: Sous-titre,             type: string }
+                  - { name: image,      label: "Image de fond (URL R2)", type: string, description: "URL publique R2 copiée depuis r2-image-picker. Vide = dégradé du thème." }
+                  - { name: image_alt,  label: "Texte alternatif",      type: string }
+                  - { name: cta_label,  label: "Bouton — texte",        type: string }
+                  - { name: cta_link,   label: "Bouton — lien",         type: string }
+                  - { name: visible,    label: Afficher,                type: boolean, default: true }
+                  - { name: anchor,     label: "Ancre (optionnel)",     type: string,  description: "Identifiant HTML pour un lien direct, ex. actualites." }
 
-  - name: pages
-    label: Pages
-    type: collection
-    path: src/content/pages
-    fields:
-      - { name: title,       label: Titre,            type: string,   required: true }
-      - { name: description, label: Description SEO,  type: string }
-      - name: galleryRef
-        label: "Galeries associées"
-        type: text
-        description: "Une URL de galerie par ligne (ex: https://quofai.org/galeries/mon-evenement/). L'ordre des lignes est l'ordre d'affichage."
-      - name: body
-        label: Contenu
-        type: rich-text
-        description: "Images: ![](url) dans l'éditeur visuel. 2+ images à la suite = grille automatique. Mode Source: <img src=\"\" alt=\"\">"
-        options:
-          format: markdown
-          switcher: true
+              - name: page_header
+                label: En-tête de page
+                fields:
+                  - { name: title,       label: Titre,                  type: string, required: true }
+                  - { name: description, label: Introduction,           type: text }
+                  - { name: image,       label: "Image (URL R2)",       type: string, description: "URL publique R2 copiée depuis r2-image-picker." }
+                  - { name: image_alt,   label: "Texte alternatif",     type: string }
+                  - { name: visible,     label: Afficher,               type: boolean, default: true }
+                  - { name: anchor,      label: "Ancre (optionnel)",    type: string,  description: "Identifiant HTML pour un lien direct." }
 
-  - name: galleries
-    label: Galeries
-    type: collection
-    path: src/content/galleries
-    view:
-      fields: [title, date, draft]
-    fields:
-      - { name: title,       label: Nom de la galerie,                        type: string,   required: true }
-      - { name: description, label: Description,                              type: string }
-      - { name: date,        label: "Date de l'événement",                   type: date,     required: true }
-      - { name: cover,       label: "Photo de couverture (URL R2)",           type: string,   required: true, description: "Copiez l'URL depuis R2 → clic sur le fichier → URL publique" }
-      - { name: coverWidth,  label: "Largeur de la couverture (px)",          type: number }
-      - { name: coverHeight, label: "Hauteur de la couverture (px)",          type: number,   description: "Optionnel. Dimensions visibles avant upload (Squoosh, Preview macOS)" }
-      - { name: videoUrl,    label: "Vidéo de résumé (URL YouTube ou Vimeo)", type: string,   description: "YouTube: https://youtube.com/watch?v=... ou Vimeo: https://vimeo.com/..." }
-      - { name: draft,       label: Brouillon,                                type: boolean,  default: true }
-      - name: images
-        label: Images
-        type: text
-        description: "Une URL R2 par ligne. L'ordre des lignes est l'ordre d'affichage dans la lightbox."
-      - name: body
-        label: Description détaillée
-        type: rich-text
-        description: "Images: ![](url) dans l'éditeur visuel. 2+ images à la suite = grille automatique. Mode Source: <img src=\"\" alt=\"\">"
-        options:
-          format: markdown
-          switcher: true
+              - name: article_list
+                label: Liste d'articles
+                fields:
+                  - { name: title,      label: "Titre de section (optionnel)", type: string }
+                  - name: body
+                    label: Introduction
+                    type: rich-text
+                    options:
+                      format: markdown
+                      switcher: true
+                  - name: category
+                    label: Catégorie
+                    type: select
+                    required: true
+                    options:
+                      values:
+                        - value: news
+                          label: News (accueil)
+                        - value: birbizis
+                          label: Birbizis
+                        - value: archives
+                          label: Archives
+                  - name: layout
+                    label: Affichage
+                    type: select
+                    required: true
+                    options:
+                      values:
+                        - value: full
+                          label: "Articles complets (accueil)"
+                        - value: cards
+                          label: "Cartes (listings)"
+                  - { name: limit,      label: "Nombre maximum (0 = tous)", type: number, default: 0 }
+                  - { name: empty_text, label: "Texte si vide",             type: string }
+                  - { name: visible,    label: Afficher,                    type: boolean, default: true }
+                  - { name: anchor,     label: "Ancre (optionnel)",         type: string,  description: "Identifiant HTML pour un lien direct, ex. actualites." }
+
+              - name: gallery_list
+                label: Liste de galeries
+                fields:
+                  - { name: title,      label: "Titre de section (optionnel)", type: string }
+                  - name: body
+                    label: Introduction
+                    type: rich-text
+                    options:
+                      format: markdown
+                      switcher: true
+                  - { name: limit,      label: "Nombre maximum (0 = toutes)", type: number, default: 0 }
+                  - { name: empty_text, label: "Texte si vide",               type: string }
+                  - { name: visible,    label: Afficher,                      type: boolean, default: true }
+                  - { name: anchor,     label: "Ancre (optionnel)",           type: string,  description: "Identifiant HTML pour un lien direct." }
+
+              - name: rich_text
+                label: Texte enrichi
+                fields:
+                  - { name: title,     label: "Titre (optionnel)",   type: string }
+                  - name: body
+                    label: Contenu
+                    type: rich-text
+                    required: true
+                    options:
+                      format: markdown
+                      switcher: true
+                  - { name: image,     label: "Image (URL R2)",      type: string, description: "URL publique R2 copiée depuis r2-image-picker." }
+                  - { name: image_alt, label: "Texte alternatif",    type: string }
+                  - { name: cta_label, label: "Bouton — texte",      type: string }
+                  - { name: cta_link,  label: "Bouton — lien",       type: string }
+                  - { name: visible,   label: Afficher,              type: boolean, default: true }
+                  - { name: anchor,    label: "Ancre (optionnel)",   type: string,  description: "Identifiant HTML pour un lien direct." }
+
+  - name: contenus
+    label: Contenus
+    type: group
+    items:
+      - name: articles
+        label: Articles
+        type: collection
+        path: src/content/articles
+        filename: "{primary}.md"
+        view:
+          fields: [title, category, date, draft]
+        fields:
+          - { name: title,       label: Titre,                                  type: string,   required: true }
+          - { name: description, label: Résumé (pour le référencement),         type: string }
+          - { name: date,        label: Date de publication,                    type: date,     required: true }
+          - name: category
+            label: Catégorie
+            type: select
+            default: news
+            options:
+              values:
+                - value: news
+                  label: "News (accueil)"
+                - value: birbizis
+                  label: Birbizis
+                - value: archives
+                  label: Archives
+          - { name: cover,       label: "Image de couverture (URL R2)",         type: string,   description: "Copiez l'URL depuis R2 → clic sur le fichier → URL publique" }
+          - { name: coverWidth,  label: "Largeur de l'image (px)",              type: number }
+          - { name: coverHeight, label: "Hauteur de l'image (px)",              type: number,   description: "Optionnel. Dimensions visibles avant upload (Squoosh, Preview macOS)" }
+          - { name: videoUrl,    label: "Vidéo (URL YouTube ou Vimeo)",         type: string,   description: "YouTube: https://youtube.com/watch?v=... ou Vimeo: https://vimeo.com/..." }
+          - name: galleryRef
+            label: "Galeries associées"
+            type: text
+            description: "Une URL de galerie par ligne (ex: https://quofai.org/galeries/mon-evenement/). L'ordre des lignes est l'ordre d'affichage."
+          - { name: draft,       label: Brouillon,                              type: boolean,  default: true }
+          - name: body
+            label: Contenu
+            type: rich-text
+            description: "Images: ![](url) dans l'éditeur visuel. 2+ images à la suite = grille automatique. Mode Source: <img src=\"\" alt=\"\">"
+            options:
+              format: markdown
+              switcher: true
+
+      - name: pages
+        label: Pages
+        type: collection
+        path: src/content/pages
+        fields:
+          - { name: title,       label: Titre,            type: string,   required: true }
+          - { name: description, label: Description SEO,  type: string }
+          - name: galleryRef
+            label: "Galeries associées"
+            type: text
+            description: "Une URL de galerie par ligne (ex: https://quofai.org/galeries/mon-evenement/). L'ordre des lignes est l'ordre d'affichage."
+          - name: body
+            label: Contenu
+            type: rich-text
+            description: "Images: ![](url) dans l'éditeur visuel. 2+ images à la suite = grille automatique. Mode Source: <img src=\"\" alt=\"\">"
+            options:
+              format: markdown
+              switcher: true
+
+      - name: galleries
+        label: Galeries
+        type: collection
+        path: src/content/galleries
+        view:
+          fields: [title, date, draft]
+        fields:
+          - { name: title,       label: Nom de la galerie,                        type: string,   required: true }
+          - { name: description, label: Description,                              type: string }
+          - { name: date,        label: "Date de l'événement",                   type: date,     required: true }
+          - { name: cover,       label: "Photo de couverture (URL R2)",           type: string,   required: true, description: "Copiez l'URL depuis R2 → clic sur le fichier → URL publique" }
+          - { name: coverWidth,  label: "Largeur de la couverture (px)",          type: number }
+          - { name: coverHeight, label: "Hauteur de la couverture (px)",          type: number,   description: "Optionnel. Dimensions visibles avant upload (Squoosh, Preview macOS)" }
+          - { name: videoUrl,    label: "Vidéo de résumé (URL YouTube ou Vimeo)", type: string,   description: "YouTube: https://youtube.com/watch?v=... ou Vimeo: https://vimeo.com/..." }
+          - { name: draft,       label: Brouillon,                                type: boolean,  default: true }
+          - name: images
+            label: Images
+            type: text
+            description: "Une URL R2 par ligne. L'ordre des lignes est l'ordre d'affichage dans la lightbox."
+          - name: body
+            label: Description détaillée
+            type: rich-text
+            description: "Images: ![](url) dans l'éditeur visuel. 2+ images à la suite = grille automatique. Mode Source: <img src=\"\" alt=\"\">"
+            options:
+              format: markdown
+              switcher: true
+
+  - name: reglages
+    label: Réglages
+    type: group
+    items:
+      - name: parametres
+        label: Paramètres du site
+        type: collection
+        path: src/content/parametres
+        format: yaml-frontmatter
+        operations:
+          create: false
+          delete: false
+          rename: false
+        fields:
+          - { name: title,         label: Nom du site,               type: string, required: true }
+          - { name: description,   label: Description SEO,           type: text }
+          - { name: contact_email, label: Email de contact,          type: string }
+          - { name: footer_text,   label: "Texte du pied de page",   type: string }
+          - name: nav
+            label: Navigation principale
+            type: object
+            list: true
+            fields:
+              - { name: title, label: Libellé, type: string, required: true }
+              - { name: link,  label: Lien,    type: string, required: true }
+          - name: footer_nav
+            label: Navigation du pied de page
+            type: object
+            list: true
+            fields:
+              - { name: title, label: Libellé, type: string, required: true }
+              - { name: link,  label: Lien,    type: string, required: true }
+          - name: social_links
+            label: Réseaux sociaux
+            type: object
+            list: true
+            fields:
+              - { name: title, label: Nom,     type: string, required: true }
+              - { name: link,  label: Lien,    type: string, required: true }
+              - { name: icon,  label: "Icône Simple Icons (ex. facebook)", type: string }
+          - name: labels
+            label: Libellés partagés
+            type: object
+            fields:
+              - { name: section_news,          label: "Nom de section — News",        type: string, default: Articles }
+              - { name: section_birbizis,      label: "Nom de section — Birbizis",    type: string, default: Birbizis }
+              - { name: section_archives,      label: "Nom de section — Archives",    type: string, default: Archives }
+              - { name: section_galleries,     label: "Nom de section — Galeries",    type: string, default: Galeries }
+              - { name: empty_articles,        label: "Liste d'articles vide",        type: string, default: "Aucun article pour le moment." }
+              - { name: empty_birbizis,        label: "Liste de birbizis vide",       type: string, default: "Aucune birbizi pour le moment." }
+              - { name: empty_galleries,       label: "Liste de galeries vide",       type: string, default: "Aucune galerie pour le moment." }
+              - { name: empty_gallery_images,  label: "Galerie sans image",           type: string, default: "Aucune image dans cette galerie." }
+              - { name: read_more,             label: "Lien « Lire la suite »",       type: string, default: "Lire la suite" }

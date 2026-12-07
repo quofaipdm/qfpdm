@@ -1,41 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '@layouts/Layout.astro';
-import CardCover from '@components/CardCover.astro';
+import { getEntry } from 'astro:content';
+import ComposedPage from '@layouts/ComposedPage.astro';
+import { requireEntry } from '@utils/entries';
 
-const articles = (await getCollection('articles', ({ data }) => !data.draft && data.category === 'news'))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const composition = requireEntry(
+  await getEntry('compositions', 'articles'),
+  'compositions/articles',
+);
 ---
 
-<Layout title="Articles — Quo Faï Pas De Mau" description="Tous les articles de l'association">
-  <header class="content-header">
-    <h1 class="content-title">Articles</h1>
-  </header>
-
-  {articles.length === 0 && <p>Aucun article pour le moment.</p>}
-
-  <div class="galleries-grid">
-    {articles.map((a) => (
-      <a href={`/articles/${a.id}`} class="card">
-        <CardCover
-          src={a.data.cover}
-          alt={a.data.title}
-          width={a.data.coverWidth}
-          height={a.data.coverHeight}
-          aspectRatio={16 / 9}
-        />
-        <div class="card-body">
-          <h2 class="card-title">{a.data.title}</h2>
-          {a.data.description && <p class="card-description">{a.data.description}</p>}
-          {/* <div class="card-meta">
-            <time>
-              {a.data.date.toLocaleDateString('fr-FR', {
-                year: 'numeric', month: 'long', day: 'numeric',
-              })}
-            </time>
-          </div> */}
-        </div>
-      </a>
-    ))}
-  </div>
-</Layout>
+<ComposedPage composition={composition} />
